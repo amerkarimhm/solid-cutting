@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورشة القطع الفراغي — Eng Amer Karim · AK-L2</title>
+<meta name="description" content="معمل هندسة فراغية عملي: تحرّك سكين قطع داخل مكعب وتشوف المقطع بيتكوّن ويتغيّر شكله ومساحته وحجم الجزء المقطوع لحظة بلحظة، مع مقعد متجهات يحسب الضرب القياسي والاتجاهي والزوايا.">
+<meta name="author" content="Eng Amer Karim">
+<meta name="theme-color" content="#f7f3ea">
+<style>:root{
+  --bg:#f7f3ea; --ink:#1e1a15; --muted:#6f6759; --line:#e3d9c8; --card:#fffdf8;
+  --accent:#8a5a2b; --accent-soft:#f0e3d2; --ok:#1f6b45; --warn:#a8441f; --shadow:0 1px 0 rgba(30,26,21,.04),0 8px 24px -18px rgba(30,26,21,.35);
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic","Cairo",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.7; -webkit-text-size-adjust:100%;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.top{
+  position:sticky;top:0;z-index:20;background:rgba(247,243,234,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.brand{font-weight:800;letter-spacing:.2px;color:var(--ink);font-size:17px}
+.code{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:#fff}
+.top nav{margin-inline-start:auto;display:flex;gap:14px;font-size:14px}
+.hero{padding:34px 0 10px}
+.hero h1{font-size:clamp(24px,4.2vw,34px);line-height:1.35;margin:0 0 10px;font-weight:800}
+.hero p{margin:0;color:var(--muted);max-width:70ch;font-size:16px}
+.hero .kicker{display:inline-block;font-size:12.5px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 11px;margin-bottom:12px;font-weight:700}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
+.tab{
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;
+  font:inherit;font-size:14px;cursor:pointer;transition:.15s;
+}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:18px;align-items:start;margin-bottom:26px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 8px;box-shadow:var(--shadow)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stage canvas{display:block;width:100%;height:auto;border-radius:10px;touch-action:none}
+.ctl{margin-bottom:14px}
+.ctl .lbl{display:flex;align-items:baseline;gap:8px;justify-content:space-between;font-size:14px;font-weight:700}
+.ctl .unit{font-size:12px;color:var(--muted);font-weight:500}
+.ctl .hint{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center;margin-top:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--accent-soft)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);margin-top:-7px;cursor:pointer}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--accent-soft)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:3px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer}
+input[type=number],input[type=text],select{
+  font:inherit;font-size:14.5px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);width:100%;
+}
+input[type=number]{max-width:110px;direction:ltr;text-align:right}
+input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.btn{
+  font:inherit;font-weight:700;font-size:14.5px;padding:9px 18px;border-radius:10px;border:1px solid var(--ink);
+  background:var(--ink);color:#fff;cursor:pointer;transition:.15s;
+}
+.btn:hover{opacity:.9}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.accent{background:var(--accent);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;font:inherit;font-size:14px;padding:8px 6px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700}
+.err{display:none;margin-top:8px;font-size:13px;color:#fff;background:var(--warn);border-radius:8px;padding:7px 10px;line-height:1.5}
+.err.show{display:block}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 26px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;box-shadow:var(--shadow)}
+.stat .k{font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.stat .v{font-size:24px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:13px;font-weight:600;color:var(--muted)}
+.stat.hl{border-color:var(--accent);background:var(--accent-soft)}
+section.block{margin:0 0 30px}
+section.block h2{font-size:20px;margin:0 0 12px;font-weight:800}
+section.block h3{font-size:16.5px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding-inline-start:38px;margin-bottom:10px;color:#2c261e}
+.steps li::before{
+  content:counter(s);position:absolute;inset-inline-start:0;top:2px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center;
+}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0 4px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:9px 11px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--accent-soft);font-size:13.5px;font-weight:700;color:#4a3a26}
+tr:last-child td{border-bottom:0}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;background:#f3ede1;border-radius:5px;padding:1px 6px;direction:ltr;display:inline-block}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f3ede1;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:8px 0;font-size:14px;overflow-x:auto;white-space:pre-wrap}
+.note{border-inline-start:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 13px;font-size:14px;color:#4a3a26;margin:12px 0}
+.warnbox{border-inline-start:3px solid var(--warn);background:#fbe9e2;border-radius:0 10px 10px 0;padding:10px 13px;font-size:14px;color:#7a2f12;margin:12px 0}
+.okbox{border-inline-start:3px solid var(--ok);background:#e6f1ea;border-radius:0 10px 10px 0;padding:10px 13px;font-size:14px;color:#164a30;margin:12px 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+footer .sp{margin-inline-start:auto}
+.soundbtn{border:1px solid var(--line);background:#fff;border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;color:var(--muted)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:8px 4px 2px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+@media(max-width:560px){
+  body{font-size:15.5px}
+  .hero{padding-top:22px}
+  .top .wrap{height:54px;gap:8px}
+  .brand{font-size:15px}
+  .top nav{font-size:13px;gap:10px}
+  .stat .v{font-size:21px}
+  .card,.panel{padding:14px}
+  table{font-size:13.5px}
+  th,td{padding:7px 8px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">Eng Amer Karim</a>
+  <span class="code">AK-L2</span>
+  <nav>
+    <a href="docs.html">التوثيق</a>
+    <button class="soundbtn" id="snd" title="الصوت" aria-label="الصوت">&#128266;</button>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <span class="kicker">الهندسة الفراغية · تالتة ثانوي — تدريب عملي</span>
+  <h1>ورشة القطع الفراغي</h1>
+  <p>سكين قطع حقيقية جوه مكعب. تحرّك ميلها ودورانها ومسافتها، والمقطع بيتكوّن قدامك: شكله، عدد أضلاعه، مساحته، ومحيطه، وحجم الجزء اللي اتقطع — كله محسوب من إحداثيات الرءوس مش مرسوم بالتقدير. وجنبها مقعد متجهات بيحسب الضرب القياسي والاتجاهي والزاوية بين أي متجهين.</p>
+</section>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-st="0" aria-selected="true">١ · سكين القطع</button>
+  <button class="tab" role="tab" data-st="1" aria-selected="false">٢ · مقعد المتجهات</button>
+  <button class="tab" role="tab" data-st="2" aria-selected="false">٣ · التحدي</button>
+</div>
+
+<!-- STATION 1 -->
+<div class="station" data-st="0">
+  <div class="grid">
+    <div class="panel">
+      <div class="ctl">
+        <div class="lbl"><span>طول ضلع المكعب <span class="mono">a</span></span><span class="unit">سم</span></div>
+        <div class="row"><input type="range" id="a_rng" min="2" max="10" step="0.5" value="6"><input type="number" id="a_num" min="2" max="10" step="0.5" value="6"></div>
+        <div class="hint">المكعب مركزه في نقطة الأصل، وضلعه من −a/2 لـ +a/2 على كل محور.</div>
+      </div>
+      <div class="ctl">
+        <div class="lbl"><span>ميل السكين <span class="mono">θ</span></span><span class="unit">درجة</span></div>
+        <div class="row"><input type="range" id="th_rng" min="0" max="90" step="1" value="35"><input type="number" id="th_num" min="0" max="90" step="1" value="35"></div>
+        <div class="hint">٠° = السكين أفقية موازية للقاعدة، ٩٠° = واقفة عمودية.</div>
+      </div>
+      <div class="ctl">
+        <div class="lbl"><span>دوران السكين <span class="mono">φ</span></span><span class="unit">درجة</span></div>
+        <div class="row"><input type="range" id="ph_rng" min="0" max="360" step="1" value="45"><input type="number" id="ph_num" min="0" max="360" step="1" value="45"></div>
+        <div class="hint">يلف السكين حوالين المحور الرأسي — بيغيّر اتجاه المقطع.</div>
+      </div>
+      <div class="ctl">
+        <div class="lbl"><span>بُعد السكين عن المركز <span class="mono">d</span></span><span class="unit">سم</span></div>
+        <div class="row"><input type="range" id="d_rng" min="-9" max="9" step="0.1" value="1"><input type="number" id="d_num" min="-9" max="9" step="0.1" value="1"></div>
+        <div class="hint">لو خرجت بره المكعب، السكين مش بتلمسه والمقطع بيبقى فاضي.</div>
+      </div>
+      <div class="err" id="err1"></div>
+    </div>
+    <div class="stage">
+      <canvas id="cv1" width="920" height="520" aria-label="مكعب وسكين القطع"></canvas>
+      <div class="legend"><span>اسحب بالماوس لتدوير المشهد</span><span><i style="background:#8a5a2b"></i>المقطع</span><span><i style="background:#c9a227"></i>الجزء المقطوع</span></div>
+    </div>
+  </div>
+
+  <div class="readouts">
+    <div class="stat"><div class="k">عدد أضلاع المقطع</div><div class="v" id="r_sides">4</div></div>
+    <div class="stat hl"><div class="k">مساحة المقطع</div><div class="v" id="r_area">0 <small>سم²</small></div></div>
+    <div class="stat"><div class="k">محيط المقطع</div><div class="v" id="r_per">0 <small>سم</small></div></div>
+    <div class="stat"><div class="k">حجم الجزء المقطوع</div><div class="v" id="r_vol">0 <small>سم³</small></div></div>
+    <div class="stat"><div class="k">الزاوية بين السكين والقاعدة</div><div class="v" id="r_ang">0 <small>°</small></div></div>
+  </div>
+
+  <section class="block">
+    <h2>إيه اللي بيتحسب جوه الورشة</h2>
+    <div class="card">
+      <ol class="steps">
+        <li>المكعب ٨ رءوس و١٢ حرف. السكين مستوى معرّف بمتجه عمودي عليه وميله ومسافته عن المركز.</li>
+        <li>كل حرف بيتقاطع مع المستوى في نقطة واحدة بس (أو ولا نقطة). النقط دي هي رءوس المقطع.</li>
+        <li>النقط بتترتب بزاوية حوالين مركز المقطع، فبيطلع شكل مضلع محدّب — مثلث، رباعي، خماسي، أو سداسي.</li>
+        <li>المساحة بتتحسب بتقسيم المضلع لمثلثات، والحجم بيتحسب بتقسيم الجسم لمجسمات رباعية من نقطة جوّاه.</li>
+      </ol>
+      <div class="formula" id="live_plane">المستوى: 0.57x + 0.57y + 0.82z = 1.00</div>
+    </div>
+  </section>
+</div>
+
+<!-- STATION 2 -->
+<div class="station" data-st="1" hidden>
+  <div class="grid">
+    <div class="panel">
+      <div class="ctl">
+        <div class="lbl"><span>المتجه الأول <span class="mono">u</span></span><span class="unit">(x , y , z)</span></div>
+        <div class="row" style="gap:6px">
+          <input type="number" id="ux" value="3" step="0.5" style="max-width:none">
+          <input type="number" id="uy" value="1" step="0.5" style="max-width:none">
+          <input type="number" id="uz" value="0" step="0.5" style="max-width:none">
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl"><span>المتجه الثاني <span class="mono">v</span></span><span class="unit">(x , y , z)</span></div>
+        <div class="row" style="gap:6px">
+          <input type="number" id="vx" value="1" step="0.5" style="max-width:none">
+          <input type="number" id="vy" value="3" step="0.5" style="max-width:none">
+          <input type="number" id="vz" value="2" step="max-width:none" style="max-width:none">
+        </div>
+      </div>
+      <div class="err" id="err2"></div>
+      <div class="hint">الأرقام بين −٥٠ و ٥٠. جرّب تخلي المتجهين متعامدين: الضرب القياسي لازم يبقى صفر.</div>
+    </div>
+    <div class="stage">
+      <canvas id="cv2" width="920" height="460" aria-label="متجهين في الفراغ"></canvas>
+    </div>
+  </div>
+
+  <div class="readouts">
+    <div class="stat"><div class="k">الضرب القياسي <span class="mono">u·v</span></div><div class="v" id="v_dot">0</div></div>
+    <div class="stat"><div class="k">الضرب الاتجاهي <span class="mono">|u×v|</span></div><div class="v" id="v_cross">0</div></div>
+    <div class="stat"><div class="k">الزاوية بينهما</div><div class="v" id="v_ang">0 <small>°</small></div></div>
+    <div class="stat"><div class="k">مساحة متوازي الأضلاع</div><div class="v" id="v_area">0 <small>وحدة²</small></div></div>
+    <div class="stat hl"><div class="k">مسقط u على v</div><div class="v" id="v_proj">0</div></div>
+  </div>
+
+  <section class="block">
+    <h2>المعادلات المستخدمة</h2>
+    <div class="card">
+      <div class="formula">u·v = ux·vx + uy·vy + uz·vz
+|u×v| = √( (uy·vz − uz·vy)² + (uz·vx − ux·vz)² + (ux·vy − uy·vx)² )
+cos θ = (u·v) / (|u|·|v|)
+A = |u×v|            ← مساحة متوازي الأضلاع
+مسقط u على v = (u·v) / |v|</div>
+      <div class="note">لو الزاوية ٩٠°، الضرب القياسي بيبقى صفر ومساحة متوازي الأضلاع بتبقى |u|·|v| — وده أسرع اختبار للتعامد.</div>
+    </div>
+  </section>
+</div>
+
+<!-- STATION 3 -->
+<div class="station" data-st="2" hidden>
+  <div class="grid">
+    <div class="panel">
+      <div class="ctl">
+        <div class="lbl"><span>المهمة</span></div>
+        <div class="hint" id="ch_text" style="font-size:15px;color:#1e1a15">…</div>
+      </div>
+      <div class="ctl">
+        <div class="lbl"><span>حالة المقطع</span></div>
+        <div class="hint" id="ch_now" style="font-size:15px;color:#1e1a15">…</div>
+      </div>
+      <div class="ctl" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn accent" id="ch_check">تحقّق</button>
+        <button class="btn ghost" id="ch_new">مهمة جديدة</button>
+      </div>
+      <div class="err" id="err3"></div>
+      <div class="okbox" id="ch_ok" style="display:none">المهمة اتحققت.</div>
+    </div>
+    <div class="stage" style="padding:16px">
+      <div id="ch_panel" style="font-size:14px;color:#4a3a26;line-height:1.9"></div>
+    </div>
+  </div>
+  <section class="block">
+    <h2>المهام بتبني إيه</h2>
+    <div class="card">
+      <ol class="steps">
+        <li>عدد أضلاع المقطع بيتغيّر مع الميل والمسافة — من مثلث لسداسي. المهمة بتخليك تدوّر على الحالة بنفسك.</li>
+        <li>أكبر مساحة مقطع في المكعب بتحصل لما السكين تقطع قطرية معينة — جرّب توصلها.</li>
+        <li>حجم الجزء المقطوع بيساوي نص حجم المكعب لما السكين تعدّي من المركز بالظبط (d = 0).</li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+</main>
+<footer><div class="wrap">
+  <span>Eng Amer Karim — AK-L2</span>
+  <span class="sp"><a href="docs.html">التوثيق الكامل: الرموز والمعادلات والمصادر</a></span>
+</div></footer>
+<script>
+/* ---- الصوت: نغمة قصيرة داخل الصفحة (WebAudio) ---- */
+(function(){
+  var on = true, ctx = null;
+  var b = document.getElementById('snd');
+  if(!b) return;
+  b.addEventListener('click', function(){ on = !on; b.style.opacity = on ? 1 : .4; b.title = on ? 'الصوت: مفتوح' : 'الصوت: مقفول'; });
+  window.akBeep = function(freq, dur, type){
+    if(!on) return;
+    try{
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq || 520;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.12));
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + (dur || 0.12) + 0.02);
+    }catch(e){}
+  };
+  window.akSoundOn = function(){ return on; };
+})();
+
+/* ===== AK-L2 — ورشة القطع الفراغي ===== */
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var EPS = 1e-9;
+
+  /* ---------- vec3 ---------- */
+  function V(x,y,z){ return {x:x,y:y,z:z}; }
+  function add(a,b){ return V(a.x+b.x,a.y+b.y,a.z+b.z); }
+  function sub(a,b){ return V(a.x-b.x,a.y-b.y,a.z-b.z); }
+  function mul(a,s){ return V(a.x*s,a.y*s,a.z*s); }
+  function dot(a,b){ return a.x*b.x+a.y*b.y+a.z*b.z; }
+  function cross(a,b){ return V(a.y*b.z-a.z*b.y, a.z*b.x-a.x*b.z, a.x*b.y-a.y*b.x); }
+  function len(a){ return Math.sqrt(dot(a,a)); }
+  function norm(a){ var l=len(a)||1; return mul(a,1/l); }
+
+  var S = { a:6, th:35, ph:45, d:1, yaw:-0.6, pitch:0.9 };
+
+  /* ---------- cube & plane ---------- */
+  function half(){ return S.a/2; }
+  function planeNormal(){
+    var t = S.th*Math.PI/180, p = S.ph*Math.PI/180;
+    return V(Math.sin(t)*Math.cos(p), Math.sin(t)*Math.sin(p), Math.cos(t));
+  }
+  function cubeCorners(){
+    var h = half(), out=[];
+    for(var i=0;i<2;i++) for(var j=0;j<2;j++) for(var k=0;k<2;k++)
+      out.push(V(i?h:-h, j?h:-h, k?h:-h));
+    return out;
+  }
+  var EDGES = [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+
+  function cubeFaces(){
+    var h = half();
+    return [
+      [V(h,-h,-h),V(h,h,-h),V(h,h,h),V(h,-h,h)],
+      [V(-h,-h,-h),V(-h,-h,h),V(-h,h,h),V(-h,h,-h)],
+      [V(-h,h,-h),V(h,h,-h),V(h,h,h),V(-h,h,h)],
+      [V(-h,-h,-h),V(-h,-h,h),V(h,-h,h),V(h,-h,-h)],
+      [V(-h,-h,h),V(h,-h,h),V(h,h,h),V(-h,h,h)],
+      [V(-h,-h,-h),V(h,-h,-h),V(h,h,-h),V(-h,h,-h)]
+    ];
+  }
+
+  function clipPoly(poly, n, d){
+    /* keep n·p - d <= 0 */
+    var out=[];
+    for(var i=0;i<poly.length;i++){
+      var p = poly[i], q = poly[(i+1)%poly.length];
+      var fp = dot(n,p)-d, fq = dot(n,q)-d;
+      if(fp <= 1e-12) out.push(p);
+      if((fp < -1e-12 && fq > 1e-12) || (fp > 1e-12 && fq < -1e-12)){
+        var t = fp/(fp-fq);
+        out.push(add(p, mul(sub(q,p), t)));
+      }
+    }
+    return out;
+  }
+
+  function section(n, d){
+    var cs = cubeCorners(), pts = [];
+    for(var i=0;i<EDGES.length;i++){
+      var p = cs[EDGES[i][0]], q = cs[EDGES[i][1]];
+      var fp = dot(n,p)-d, fq = dot(n,q)-d;
+      if(Math.abs(fp) < 1e-12){ pts.push(p); }
+      if((fp < -1e-12 && fq > 1e-12) || (fp > 1e-12 && fq < -1e-12)){
+        var t = fp/(fp-fq);
+        pts.push(add(p, mul(sub(q,p), t)));
+      }
+    }
+    /* dedupe */
+    var uniq=[];
+    for(var a=0;a<pts.length;a++){
+      var dup=false;
+      for(var b=0;b<uniq.length;b++) if(len(sub(pts[a],uniq[b]))<1e-7){ dup=true; break; }
+      if(!dup) uniq.push(pts[a]);
+    }
+    if(uniq.length<3) return {pts:[], area:0, per:0, sides:0};
+    /* order around centroid */
+    var c = V(0,0,0);
+    uniq.forEach(function(p){ c = add(c,p); });
+    c = mul(c, 1/uniq.length);
+    var u = norm(sub(uniq[0], c));
+    var w = cross(n, u);
+    uniq.sort(function(p,q){
+      var dp = sub(p,c), dq = sub(q,c);
+      return Math.atan2(dot(dp,w), dot(dp,u)) - Math.atan2(dot(dq,w), dot(dq,u));
+    });
+    var per=0;
+    for(var k=0;k<uniq.length;k++){
+      var p1 = uniq[k], p2 = uniq[(k+1)%uniq.length];
+      per += len(sub(p2,p1));
+    }
+    /* area via vector sum (works for any planar polygon) */
+    var acc = V(0,0,0);
+    for(var m=0;m<uniq.length;m++){
+      var a1 = uniq[m], a2 = uniq[(m+1)%uniq.length];
+      acc = add(acc, cross(a1,a2));
+    }
+    var area = len(acc)/2;
+    return {pts:uniq, area:area, per:per, sides:uniq.length, center:c};
+  }
+
+  function pieceVolume(n, d){
+    var cs = cubeCorners();
+    var all = cs.every(function(p){ return dot(n,p)-d <= 1e-12; });
+    if(all) return S.a*S.a*S.a;
+    var verts = cs.filter(function(p){ return dot(n,p)-d <= 1e-12; });
+    var sec = section(n,d);
+    sec.pts.forEach(function(p){ verts.push(p); });
+    if(verts.length < 4) return 0;
+    var P0 = V(0,0,0);
+    verts.forEach(function(p){ P0 = add(P0,p); });
+    P0 = mul(P0, 1/verts.length);
+    var faces = [];
+    cubeFaces().forEach(function(f){
+      var cl = clipPoly(f, n, d);
+      if(cl.length >= 3) faces.push(cl);
+    });
+    if(sec.pts.length >= 3) faces.push(sec.pts);
+    var vol = 0;
+    faces.forEach(function(f){
+      for(var i=1;i<f.length-1;i++){
+        var A = sub(f[0],P0), B = sub(f[i],P0), C = sub(f[i+1],P0);
+        vol += Math.abs(dot(A, cross(B,C)))/6;
+      }
+    });
+    return vol;
+  }
+
+  /* ---------- projection ---------- */
+  function project(p, w, h, scale, ox, oy){
+    ox = (ox===undefined) ? w/2 : ox; oy = (oy===undefined) ? h/2 : oy;
+    var cy = Math.cos(S.yaw), sy = Math.sin(S.yaw);
+    var x1 = p.x*cy - p.y*sy;
+    var y1 = p.x*sy + p.y*cy;
+    var cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
+    var X = x1;
+    var Y = -p.z*cp + y1*sp;
+    return { x: ox + X*scale, y: oy + Y*scale, depth: y1*cp + p.z*sp };
+  }
+
+  var cv = $('cv1'), cx = cv.getContext('2d');
+  var LOGW = 920, LOGH = 520;
+  function fit1(){
+    var dpr = window.devicePixelRatio||1, w = cv.clientWidth||920;
+    var h = Math.round(w*LOGH/LOGW);
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); cv.style.height = h+'px';
+    cx.setTransform(dpr*w/LOGW,0,0,dpr*w/LOGW,0,0);
+    draw1();
+  }
+
+  function draw1(){
+    var w = LOGW, h = LOGH;
+    cx.direction='ltr'; cx.clearRect(0,0,w,h);
+    cx.fillStyle = '#fffdf8'; cx.fillRect(0,0,w,h);
+    var scale = Math.min(w,h) / (S.a*2.1);
+    var n = planeNormal(), d = S.d;
+    var sec = section(n,d);
+
+    /* cut-off piece faces (tinted) */
+    if(sec.pts.length >= 3){
+      cubeFaces().forEach(function(f){
+        var cl = clipPoly(f, n, d);
+        if(cl.length < 3) return;
+        cx.beginPath();
+        cl.forEach(function(p,i){ var q = project(p,w,h,scale); i? cx.lineTo(q.x,q.y) : cx.moveTo(q.x,q.y); });
+        cx.closePath();
+        cx.fillStyle = 'rgba(201,162,39,.13)'; cx.fill();
+        cx.strokeStyle = 'rgba(201,162,39,.35)'; cx.lineWidth = 1; cx.stroke();
+      });
+    }
+
+    /* cube edges */
+    var cs = cubeCorners();
+    cx.lineWidth = 2; cx.strokeStyle = '#cbbfa8';
+    EDGES.forEach(function(e){
+      var p = project(cs[e[0]],w,h,scale), q = project(cs[e[1]],w,h,scale);
+      cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(q.x,q.y); cx.stroke();
+    });
+
+    /* section */
+    if(sec.pts.length >= 3){
+      cx.beginPath();
+      sec.pts.forEach(function(p,i){ var q = project(p,w,h,scale); i? cx.lineTo(q.x,q.y) : cx.moveTo(q.x,q.y); });
+      cx.closePath();
+      cx.fillStyle = 'rgba(138,90,43,.42)'; cx.fill();
+      cx.strokeStyle = '#8a5a2b'; cx.lineWidth = 2.5; cx.stroke();
+      sec.pts.forEach(function(p){
+        var q = project(p,w,h,scale);
+        cx.beginPath(); cx.arc(q.x,q.y,4.5,0,Math.PI*2);
+        cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle='#8a5a2b'; cx.lineWidth=2; cx.stroke();
+      });
+    } else {
+      cx.textAlign='center'; cx.fillStyle='#a8441f'; cx.font='700 17px "Segoe UI",Tahoma,sans-serif';
+      cx.fillText('السكين بره المكعب — مفيش مقطع', w/2, 40);
+    }
+
+    /* axis hint */
+    cx.textAlign='left'; cx.font='600 12.5px "Segoe UI",Tahoma,sans-serif'; cx.fillStyle='#a89c88';
+    cx.fillText('x →', 16, h-16); cx.fillText('z ↑', 16, h-34);
+  }
+
+  /* ---------- numbers ---------- */
+  function f2(x){ return (Math.round(x*100)/100).toFixed(2).replace(/\.00$/,''); }
+  function refresh(){
+    var n = planeNormal(), sec = section(n,S.d);
+    var vol = pieceVolume(n,S.d);
+    var ang = 90 - S.th; /* angle between plane and horizontal base */
+    $('r_sides').textContent = sec.sides || 0;
+    $('r_area').innerHTML = f2(sec.area) + ' <small>سم²</small>';
+    $('r_per').innerHTML = f2(sec.per) + ' <small>سم</small>';
+    $('r_vol').innerHTML = f2(vol) + ' <small>سم³</small>';
+    $('r_ang').innerHTML = f2(Math.abs(ang)) + ' <small>°</small>';
+    $('live_plane').textContent = 'المستوى: ' + f2(n.x) + 'x + ' + f2(n.y) + 'y + ' + f2(n.z) + 'z = ' + f2(S.d)
+      + '\nحجم المكعب = ' + f2(S.a*S.a*S.a) + ' سم³   |   مساحة وجه = ' + f2(S.a*S.a) + ' سم²';
+    draw1();
+    renderChallenge();
+  }
+
+  /* ---------- validation ---------- */
+  function err(id,msg){ var e=$(id); if(!msg){ e.className='err'; e.textContent=''; } else { e.className='err show'; e.textContent=msg; } }
+
+  function bindNum(rngId, numId, key, min, max, msg){
+    var r = $(rngId), num = $(numId);
+    function apply(raw){
+      var v = Number(raw);
+      if(raw==='' || !isFinite(v)){ err('err1', msg); return false; }
+      if(v<min || v>max){ err('err1', msg); return false; }
+      err('err1','');
+      S[key] = v; r.value = v; num.value = v; refresh(); return true;
+    }
+    r.addEventListener('input', function(){ apply(this.value); });
+    num.addEventListener('change', function(){ if(!apply(this.value)) this.value = S[key]; });
+    return apply;
+  }
+  bindNum('a_rng','a_num','a',2,10,'طول ضلع المكعب لازم يكون بين ٢ و ١٠ سم.');
+  bindNum('th_rng','th_num','th',0,90,'ميل السكين لازم يكون بين ٠ و ٩٠ درجة.');
+  bindNum('ph_rng','ph_num','ph',0,360,'دوران السكين لازم يكون بين ٠ و ٣٦٠ درجة.');
+  bindNum('d_rng','d_num','d',-20,20,'بُعد السكين لازم يكون بين −٢٠ و ٢٠ سم.');
+
+  /* orbit */
+  var drag = null;
+  cv.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, y:e.clientY, yaw:S.yaw, pitch:S.pitch}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function(e){
+    if(!drag) return;
+    S.yaw = drag.yaw + (e.clientX-drag.x)*0.01;
+    S.pitch = Math.max(0.15, Math.min(1.45, drag.pitch + (e.clientY-drag.y)*0.008));
+    draw1();
+  });
+  cv.addEventListener('pointerup', function(){ drag=null; });
+
+  /* ---------- station 2: vectors ---------- */
+  var cv2 = $('cv2'), cx2 = cv2.getContext('2d');
+  function fit2(){
+    var dpr = window.devicePixelRatio||1, w = cv2.clientWidth||920;
+    var h = Math.round(w*460/920);
+    cv2.width = Math.round(w*dpr); cv2.height = Math.round(h*dpr); cv2.style.height = h+'px';
+    cx2.setTransform(dpr*w/920,0,0,dpr*w/920,0,0);
+    draw2();
+  }
+  function readVec(px,py,pz){
+    var out = [];
+    [px,py,pz].forEach(function(id){
+      var v = Number($(id).value);
+      if($(id).value==='' || !isFinite(v)){ out.push(NaN); return; }
+      if(Math.abs(v)>50){ out.push(NaN); return; }
+      out.push(v);
+    });
+    return out;
+  }
+  function draw2(){
+    var w=920,h=460;
+    cx2.direction='ltr'; cx2.clearRect(0,0,w,h); cx2.fillStyle='#fffdf8'; cx2.fillRect(0,0,w,h);
+    var scale = Math.min(w,h)/8;
+    function P(p){ return project(p,w,h,scale, w*0.42, h*0.60); }
+    var o = P(V(0,0,0));
+    /* axes */
+    [[V(8,0,0),'x'],[V(0,8,0),'y'],[V(0,0,8),'z']].forEach(function(ax){
+      var q = P(ax[0]);
+      cx2.beginPath(); cx2.moveTo(o.x,o.y); cx2.lineTo(q.x,q.y);
+      cx2.strokeStyle='#e3d9c8'; cx2.lineWidth=1.5; cx2.stroke();
+      cx2.fillStyle='#b6ab98'; cx2.font='600 12px "Segoe UI",Tahoma,sans-serif'; cx2.textAlign='center';
+      cx2.fillText(ax[1], q.x, q.y-6);
+    });
+    var uv = readVec('ux','uy','uz'), vv = readVec('vx','vy','vz');
+    var ok = uv.every(isFinite) && vv.every(isFinite);
+    if(ok){
+      var u = V(uv[0],uv[1],uv[2]), v = V(vv[0],vv[1],vv[2]);
+      [[u,'#8a5a2b','u'],[v,'#c9a227','v']].forEach(function(item){
+        var q = P(item[0]);
+        cx2.beginPath(); cx2.moveTo(o.x,o.y); cx2.lineTo(q.x,q.y);
+        cx2.strokeStyle=item[1]; cx2.lineWidth=3; cx2.stroke();
+        cx2.beginPath(); cx2.arc(q.x,q.y,5,0,Math.PI*2); cx2.fillStyle=item[1]; cx2.fill();
+        cx2.fillStyle=item[1]; cx2.font='800 14px "Segoe UI",Tahoma,sans-serif';
+        cx2.fillText(item[2], q.x+10, q.y-8);
+      });
+      /* parallelogram */
+      var s = add(u,v);
+      cx2.beginPath();
+      [o, P(u), P(s), P(v)].forEach(function(q,i){ i? cx2.lineTo(q.x,q.y) : cx2.moveTo(q.x,q.y); });
+      cx2.closePath(); cx2.fillStyle='rgba(138,90,43,.10)'; cx2.fill();
+      cx2.setLineDash([5,5]); cx2.strokeStyle='rgba(138,90,43,.4)'; cx2.lineWidth=1.2; cx2.stroke(); cx2.setLineDash([]);
+    }
+  }
+  function updateVectors(){
+    var uv = readVec('ux','uy','uz'), vv = readVec('vx','vy','vz');
+    if(!uv.every(isFinite) || !vv.every(isFinite)){
+      err('err2','كل مركبة لازم تكون رقم بين −٥٠ و ٥٠. الخانة الفاضية أو الرقم الكبير مش مقبول.');
+      draw2(); return;
+    }
+    err('err2','');
+    var u = V(uv[0],uv[1],uv[2]), v = V(vv[0],vv[1],vv[2]);
+    var dt = dot(u,v), cr = cross(u,v), lu = len(u), lv = len(v);
+    var ang = (lu<1e-9||lv<1e-9) ? NaN : Math.acos(Math.max(-1,Math.min(1,dt/(lu*lv))))*180/Math.PI;
+    $('v_dot').textContent = f2(dt);
+    $('v_cross').textContent = f2(len(cr));
+    $('v_ang').innerHTML = isFinite(ang) ? f2(ang)+' <small>°</small>' : '— <small>متجه صفري</small>';
+    $('v_area').innerHTML = f2(len(cr))+' <small>وحدة²</small>';
+    $('v_proj').innerHTML = lv<1e-9 ? '—' : f2(dt/lv)+' <small>وحدة</small>';
+    draw2();
+  }
+  ['ux','uy','uz','vx','vy','vz'].forEach(function(id){ $(id).addEventListener('input', updateVectors); });
+
+  /* ---------- challenge ---------- */
+  var CH = [
+    {t:'خلّي المقطع سداسي الأضلاع (٦ أضلاع).', test:function(s){ return s.sides===6; }},
+    {t:'خلّي المقطع مثلث (٣ أضلاع).', test:function(s){ return s.sides===3; }},
+    {t:'خلّي المقطع مربع بمساحة تساوي مساحة وجه المكعب.', test:function(s){ return s.sides===4 && Math.abs(s.area - S.a*S.a) < 0.01*S.a*S.a; }},
+    {t:'خلّي حجم الجزء المقطوع يساوي نص حجم المكعب.', test:function(s){ return Math.abs(pieceVolume(planeNormal(),S.d) - S.a*S.a*S.a/2) < 0.02*S.a*S.a*S.a; }}
+  ];
+  var chIdx = 0;
+  function renderChallenge(){
+    var sec = section(planeNormal(), S.d);
+    $('ch_text').textContent = CH[chIdx].t;
+    $('ch_now').textContent = 'المقطع دلوقتي: ' + (sec.sides||0) + ' أضلاع · مساحة ' + f2(sec.area) + ' سم² · حجم ' + f2(pieceVolume(planeNormal(),S.d)) + ' سم³';
+    var p = $('ch_panel');
+    if(p) p.innerHTML = '<div style="font-size:13px;color:#6f6759;margin-bottom:8px">المهمة بتتحقق على حالة السكين الحالية. عدّل الميل والدوران والبُعد من تبويب «سكين القطع».</div>'
+      + '<div class="formula">مساحة الوجه = a² = ' + f2(S.a*S.a) + ' سم²\nحجم المكعب = a³ = ' + f2(S.a*S.a*S.a) + ' سم³</div>';
+  }
+  $('ch_check').addEventListener('click', function(){
+    var sec = section(planeNormal(), S.d);
+    if(CH[chIdx].test(sec)){
+      err('err3',''); $('ch_ok').style.display='block';
+      if(window.akBeep){ window.akBeep(660,.1); setTimeout(function(){ window.akBeep(880,.16); },120); }
+    } else {
+      $('ch_ok').style.display='none';
+      err('err3','المهمة لسه مش متحققة: المقطع الحالي ' + (sec.sides||0) + ' أضلاع بمساحة ' + f2(sec.area) + ' سم².');
+    }
+  });
+  $('ch_new').addEventListener('click', function(){
+    chIdx = Math.floor(Math.random()*CH.length);
+    $('ch_ok').style.display='none'; err('err3','');
+    renderChallenge();
+    if(window.akBeep) window.akBeep(480,.08,'square');
+  });
+
+  /* tabs */
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){
+    t.addEventListener('click', function(){
+      var i = t.dataset.st;
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(x){ x.setAttribute('aria-selected', String(x===t)); });
+      Array.prototype.forEach.call(document.querySelectorAll('.station'), function(s){ s.hidden = (s.dataset.st !== i); });
+      if(i==='0') fit1();
+      if(i==='1'){ fit2(); updateVectors(); }
+      if(i==='2') renderChallenge();
+    });
+  });
+  window.addEventListener('resize', function(){ fit1(); fit2(); });
+
+  /* init */
+  fit1(); fit2(); refresh(); updateVectors(); renderChallenge();
+  window.__geom = { S:S, section:function(){ return section(planeNormal(), S.d); }, volume:function(){ return pieceVolume(planeNormal(), S.d); } };
+})();
+
+
+/* رابط مباشر لتبويب: ?tab=0..3 */
+(function(){
+  try{
+    var m = /[?&]tab=(\d)/.exec(location.search);
+    if(!m) return;
+    var t = document.querySelector('.tab[data-st="'+m[1]+'"]');
+    if(t) setTimeout(function(){ t.click(); }, 80);
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
